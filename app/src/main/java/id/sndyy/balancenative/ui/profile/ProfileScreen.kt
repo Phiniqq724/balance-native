@@ -550,7 +550,8 @@ private fun AccountRows(state: AccountState) {
       SettingsRow("Use this phone only", status = note, statusTone = if (note == WORKING) Tone.MUTED else Tone.DANGER, onPress = if (note == WORKING) null else ({ asking = "local" }))
       SettingsRow("Sign out", tone = Tone.DANGER) { asking = "signOut" }
     }
-    else -> {
+    // The public build has no accounts to connect.
+    else -> if (!account.cloudConfigured) SettingsRow("On this phone only", "Export to keep a copy") else {
       // One sign-in at a time: a second tap while the Google sheet is coming up would start another.
       val busy = note == WORKING
       SettingsRow("Connect Google", "Back up and sync", status = note, statusTone = if (busy) Tone.MUTED else Tone.DANGER, onPress = if (busy) null else ({

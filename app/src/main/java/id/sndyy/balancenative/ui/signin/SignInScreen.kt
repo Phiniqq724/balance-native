@@ -78,7 +78,10 @@ fun SignInScreen() {
           busy = true
           error = null
           scope.launch {
-            error = context.findActivity()?.let { account.signInWithGoogle(it) } ?: "Couldn’t reach Google."
+            error = when {
+              !account.cloudConfigured -> account.chooseLocal()
+              else -> context.findActivity()?.let { account.signInWithGoogle(it) } ?: "Couldn’t reach Google."
+            }
             busy = false
           }
         },
@@ -88,13 +91,13 @@ fun SignInScreen() {
         colors = ButtonDefaults.buttonColors(containerColor = Ember.text, contentColor = Ember.bg),
         modifier = Modifier.fillMaxWidth().height(56.dp).graphicsLayer { scaleX = scale; scaleY = scale },
       ) {
-        Label(if (busy) "Working…" else "Continue with Google", weight = FontWeight.Bold, color = Ember.bg)
+        Label(if (busy) "Working…" else if (account.cloudConfigured) "Continue with Google" else "Start tracking", weight = FontWeight.Bold, color = Ember.bg)
       }
       AnimatedVisibility(error != null, enter = fadeIn(), exit = fadeOut()) {
         Label(error.orEmpty(), Modifier.padding(top = 12.dp), size = 14.sp, tone = Tone.DANGER)
       }
       Spacer(Modifier.height(8.dp))
-      TextButton(
+      if (account.cloudConfigured) TextButton(
         onClick = {
           if (busy) return@TextButton
           busy = true
@@ -107,6 +110,8 @@ fun SignInScreen() {
         modifier = Modifier.fillMaxWidth(),
       ) {
         Label("Use on this phone only", weight = FontWeight.Medium, tone = Tone.MUTED)
+      } else {
+        Label("Your entries stay on this phone.", size = 14.sp, tone = Tone.MUTED)
       }
       Spacer(Modifier.height(24.dp))
     }

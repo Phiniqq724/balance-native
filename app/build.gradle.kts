@@ -70,6 +70,17 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
+        // The one anybody can download at balance.sndyy.id. No accounts: without the cloud config the app
+        // never offers Google, and nothing about the backend is in the file. Its app id is set below, so it
+        // installs next to the private build and never updates over it.
+        create("everyone") {
+            initWith(getByName("release"))
+            resValue("string", "app_name", "Balance")
+            buildConfigField("String", "SUPABASE_URL", "\"\"")
+            buildConfigField("String", "SUPABASE_KEY", "\"\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
+            matchingFallbacks += listOf("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -79,6 +90,17 @@ android {
         compose = true
         buildConfig = true
         resValues = true
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("everyone")) { variant ->
+        // Never change this id: installed copies could no longer update.
+        variant.applicationId.set("id.sndyy.balance")
+        variant.outputs.forEach {
+            it.versionCode.set(1)
+            it.versionName.set("1.0.0")
+        }
     }
 }
 
